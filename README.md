@@ -1,117 +1,79 @@
-# Estrés canino en guarderías: calidad y preparación de datos
+# Estrés canino en guarderías
 
-**Aprendiz:** Laura Vanessa Henao · **Ficha:** 3169901
+**Aprendiz:** Laura Vanessa Henao López · **Ficha:** 3169901 · **Versión final:** `v1.0.0`
 
-| Actividad | Entregable |
-|---|---|
-| GA1-220501094-01-AA1-EV05 – Diagnóstico de calidad de datos | `notebooks/data_quality.ipynb`, `reports/data_quality.md` |
-| GA1-220501094-01-AA1-EV07 – Preparación, limpieza y estructuración de datos con Pandas | `notebooks/data_preparation.ipynb`, `data/processed/` |
-
-## Descripción
-Proyecto de ciencia de datos sobre el bienestar de los perros durante su estadía en guarderías. El repositorio contiene el diagnóstico de calidad de los datasets y su preparación (limpieza, análisis y estructuración) con Python y Pandas, para dejar un dataset confiable con el cual continuar el proyecto.
+Proyecto de ciencia de datos sobre el bienestar de los perros durante su estadía en guarderías: desde el diagnóstico de calidad de los datos hasta un informe analítico que responde la pregunta del proyecto, con el apoyo documentado de asistentes de inteligencia artificial.
 
 ## Pregunta analítica
 ¿Existe relación entre el número de perros por espacio y los días de estadía con el nivel de estrés observado en perros alojados en una guardería canina?
 
-## Fuentes de datos
-| Archivo | Contenido | Granularidad |
-|---|---|---|
-| `data/raw/perros_ingreso.csv` | Ficha de ingreso: edad, sexo, primera vez en guardería, fecha de ingreso, días de estadía | 1 fila por perro |
-| `data/raw/observaciones_estres.csv` | Observaciones diarias: perros en el espacio, señales de estrés y nivel de estrés (0 a 3) | 1 fila por perro y día |
+## Resultados
+**Sí con el número de perros por espacio; con los días de estadía la relación es muy débil.** En 339 observaciones de 60 perros, el porcentaje de observaciones con estrés alto (nivel 2 o 3) pasa de **5.5 %** con 8 perros o menos en el espacio a **42.7 %** con 15 o más (Spearman ρ = 0.50; chi-cuadrado, p < 0.001). Los perros que van por primera vez a una guardería son los más afectados (66 % de estrés alto con densidad alta). Los días de estadía solo muestran una leve baja desde el día 6 (ρ = -0.071, p = 0.19).
 
-> Los archivos son **datos de ejemplo simulados**, creados con `scripts/generar_datos_ejemplo.py`, con problemas de calidad incluidos a propósito. Para el proyecto real se reemplazan por las observaciones recolectadas, con los mismos nombres y columnas, y los notebooks se ejecutan igual. Los archivos de `data/raw/` no se modifican: toda la limpieza se hace sobre copias.
+![Distribución del nivel de estrés según la densidad del espacio](reports/figures/stress_distribution_by_density.png)
 
-## Estructura
+![Estrés alto según densidad y experiencia previa](reports/figures/high_stress_by_density_first_time.png)
+
+**Recomendaciones:** aforo máximo de 14 perros por espacio, protocolo de ingreso en espacios de baja densidad para perros primerizos y lista de chequeo diaria de señales de estrés.
+
+Informe completo: [`reports/analytical_report.md`](reports/analytical_report.md) · [PDF](reports/analytical_report.pdf)
+Bitácora de uso de IA: [`prompts.md`](prompts.md)
+
+> Los datos son **simulados** (generados con `scripts/generar_datos_ejemplo.py`) con la misma estructura que tendrán las observaciones reales. Los resultados sirven para validar el procedimiento, no para sacar conclusiones sobre una guardería real.
+
+## Evidencias
+| Actividad | Entregable |
+|---|---|
+| EV05 – Diagnóstico de calidad de datos | `notebooks/data_quality.ipynb`, `reports/data_quality.md` |
+| EV07 – Preparación, limpieza y estructuración | `notebooks/data_preparation.ipynb`, `data/processed/` |
+| EV09 – Informe analítico con apoyo de IA | `notebooks/analytical_report.ipynb`, `reports/analytical_report.md/.pdf`, `reports/figures/`, `prompts.md` |
+
+## Datos
+| Archivo | Contenido |
+|---|---|
+| `data/raw/perros_ingreso.csv` | Ficha de ingreso: edad, sexo, primera vez, fecha de ingreso, días de estadía (1 fila por perro) |
+| `data/raw/observaciones_estres.csv` | Observación diaria: perros en el espacio, señales de estrés y nivel de estrés 0-3 (1 fila por perro y día) |
+| `data/processed/stress_observations_merged.csv` | **Dataset analítico**: observaciones limpias + ficha + variables derivadas (360 filas, 21 columnas) |
+| `data/processed/dogs_clean.csv`, `observations_clean.csv`, `dog_summary.csv`, `cleaning_log.csv` | Tablas limpias, resumen por perro y registro de cada transformación |
+
+El diccionario de datos está en el notebook `analytical_report.ipynb` y en la tabla 1 del informe.
+
+## Estructura del repositorio
 ```
 estres-canino-diagnostico/
 ├── README.md
+├── prompts.md                       # bitácora de prompts (EV09)
 ├── .gitignore
 ├── requirements.txt
 ├── data/
-│   ├── raw/                         # datasets originales (sin modificar)
-│   │   ├── perros_ingreso.csv
-│   │   └── observaciones_estres.csv
-│   └── processed/                   # datasets limpios y estructurados (EV07)
-│       ├── dogs_clean.csv
-│       ├── observations_clean.csv
-│       ├── stress_observations_merged.csv
-│       ├── dog_summary.csv
-│       └── cleaning_log.csv
+│   ├── raw/                         # datos originales, sin modificar
+│   └── processed/                   # datos limpios y consolidados (EV07)
 ├── notebooks/
-│   ├── data_quality.ipynb           # diagnóstico de calidad (EV05)
-│   └── data_preparation.ipynb       # limpieza, análisis y estructuración (EV07)
+│   ├── data_quality.ipynb           # EV05
+│   ├── data_preparation.ipynb       # EV07
+│   └── analytical_report.ipynb      # EV09
 ├── reports/
-│   └── data_quality.md              # informe del diagnóstico (EV05)
+│   ├── data_quality.md
+│   ├── analytical_report.md
+│   ├── analytical_report.pdf
+│   └── figures/                     # 9 figuras del informe
 └── scripts/
     └── generar_datos_ejemplo.py
 ```
 
-## Transformaciones realizadas (EV07)
-
-### Limpieza y estandarización
-Funciones reutilizables encadenadas con `pipe()`; cada cambio queda registrado en `data/processed/cleaning_log.csv` y se valida con `assert`.
-
-| Dataset | Problema | Tratamiento |
-|---|---|---|
-| perros | 1 fila duplicada | `drop_duplicates()` |
-| perros | `sexo` con 4 escrituras | `strip()` + `capitalize()` → Macho / Hembra |
-| perros | `primera_vez_guarderia`: «Si» sin tilde y 4 faltantes | «Sí» / «No»; faltantes como categoría «Sin dato» |
-| perros | `fecha_ingreso` como texto | `pd.to_datetime(format="%d/%m/%Y")` |
-| perros | 2 edades imposibles y 5 faltantes | Imposibles → NaN; imputación con la mediana y bandera `edad_anios_imputada` |
-| obs | 2 filas duplicadas | `drop_duplicates()` |
-| obs | `perros_en_espacio` con texto («12 perros», «ocho») | Conversión a número y tipo `Int64` |
-| obs | `perros_en_espacio` = 120 (atípico) | NaN (fuera del rango 1-30) |
-| obs | `nivel_estres` fuera de 0-3 | NaN |
-| obs | `perro_id` P999 sin ficha | Recuperado como P056 (las observaciones anterior y siguiente son de ese perro) |
-| obs | `dia_estadia` = 0 | Corregido según la secuencia de días del perro |
-| obs | Faltantes en `perros_en_espacio`, `nivel_estres` y `jadeo` | Se conservan como NaN: son la variable explicativa y la de resultado, imputarlas inventaría la relación que se estudia |
-
-### Filtrado, agrupación e indicadores
-- Filtros con condiciones booleanas, `isin()`, `between()` y `query()`; ordenamiento con `sort_values()`.
-- Categorías: densidad (Baja ≤ 8, Media 9-14, Alta ≥ 15 perros), etapa de la estadía (días 1-2, 3-5, 6+) y estrés alto (nivel ≥ 2).
-- Indicadores con `groupby()` + `agg()` y tablas dinámicas: estrés promedio y % de estrés alto por densidad y por etapa, correlación de Spearman y señales de estrés promedio.
-
-### Combinación y estructuración
-- `merge()` muchos a uno entre observaciones y ficha (`validate="many_to_one"`, `indicator=True`), con validación de claves y conteo de filas.
-- Dataset consolidado con fecha de cada observación, variables de control y la bandera `apta_analisis`.
-- Resumen por perro (`groupby()` + `merge()` uno a uno).
-
-### Datasets procesados
-| Archivo | Descripción |
-|---|---|
-| `dogs_clean.csv` | Ficha de ingreso limpia (60 perros) |
-| `observations_clean.csv` | Observaciones limpias (360) |
-| `stress_observations_merged.csv` | **Dataset principal para continuar el proyecto**: observaciones + ficha + variables derivadas (360 filas; 339 aptas para el análisis) |
-| `dog_summary.csv` | Una fila por perro con sus indicadores de estrés |
-| `cleaning_log.csv` | Registro de cada transformación aplicada |
-
-### Resultados principales
-| Indicador | Valor |
-|---|---|
-| Estrés promedio con densidad alta vs. baja | 1.37 vs. 0.51 |
-| % de observaciones con estrés alto (densidad alta vs. baja) | 42.7 % vs. 5.5 % |
-| Estrés promedio días 1-2 vs. día 6+ | 0.97 vs. 0.80 |
-| Spearman perros en el espacio – estrés | 0.499 (moderada) |
-| Spearman día de estadía – estrés | −0.071 (muy débil) |
-
-La densidad del espacio es el factor que más se asocia al estrés; los días de estadía muestran solo una leve disminución desde el día 6. Al ser datos observacionales de una sola guardería, se habla de relación y no de causa.
-
-## Cómo ejecutar
+## Cómo reproducir el análisis
 ```bash
 git clone https://github.com/lvhenao0-hash/estres-canino-diagnostico.git
 cd estres-canino-diagnostico
-git checkout develop
 python -m venv .venv
 .venv\Scripts\activate          # en Windows  (en Linux/Mac: source .venv/bin/activate)
 pip install -r requirements.txt
 jupyter lab
 ```
-1. `notebooks/data_quality.ipynb` – diagnóstico de calidad (*Run All*).
-2. `notebooks/data_preparation.ipynb` – limpieza, análisis y estructuración (*Run All*). Regenera los archivos de `data/processed/`.
-
-Para regenerar los datos de ejemplo: `python scripts/generar_datos_ejemplo.py`.
+Ejecutar en orden, con *Restart Kernel and Run All*:
+1. `notebooks/data_quality.ipynb` – diagnóstico de calidad.
+2. `notebooks/data_preparation.ipynb` – genera `data/processed/`.
+3. `notebooks/analytical_report.ipynb` – análisis, figuras en `reports/figures/` y cifras del informe.
 
 ## Flujo de trabajo en Git
-- `main`: versión entregada de EV05.
-- `develop`: rama de integración.
-- `feature/project-data-preparation`: desarrollo de EV07, fusionada en `develop`.
+`main` (versión entregada, etiqueta `v1.0.0`) ← `develop` (integración) ← ramas `feature/project-data-preparation` (EV07) y `feature/analytical-report` (EV09).
