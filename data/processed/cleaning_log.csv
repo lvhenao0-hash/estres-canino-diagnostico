@@ -1,0 +1,19 @@
+dataset,paso,filas_afectadas,detalle
+perros,Eliminar filas duplicadas exactas,1,drop_duplicates() sobre todas las columnas
+perros,Normalizar identificador perro_id,0,strip() + upper()
+perros,Estandarizar texto en sexo,2,"'macho ' → 'Macho', 'HEMBRA' → 'Hembra'"
+perros,Estandarizar categorías de primera_vez_guarderia,22,'Si' → 'Sí'
+perros,Faltantes de primera_vez_guarderia → 'Sin dato',4,se conservan como categoría explícita; no hay base para inferirlos
+perros,Convertir fecha_ingreso a fecha,60,formato %d/%m/%Y; fechas no válidas: 0
+perros,Valores fuera de rango en edad_anios → NaN,2,"rango válido 0-25; valores: [-3.0, 45.0]"
+perros,Imputar edad_anios con la mediana,7,mediana = 7.0; bandera edad_anios_imputada
+perros,Ajustar tipos de datos,60,"sexo: category, primera_vez_guarderia: category, dias_estadia_total: int64"
+obs,Eliminar filas duplicadas exactas,2,drop_duplicates() sobre todas las columnas
+obs,Normalizar identificador perro_id,0,strip() + upper()
+obs,Convertir perros_en_espacio a numérico,2,'12 perros' → 12; 'ocho' → 8
+obs,Valores fuera de rango en perros_en_espacio → NaN,1,rango válido 1-30; valores: [120.0]
+obs,Valores fuera de rango en nivel_estres → NaN,2,"rango válido 0-3; valores: [-1.0, 5.0]"
+obs,Recuperar perro_id sin ficha,1,obs 330: P999 → P056
+obs,Excluir observaciones con perro_id no recuperable,0,
+obs,Corregir dia_estadia < 1 según la secuencia del perro,1,obs 141: 0 → 10
+obs,Ajustar tipos de datos,360,"perros_en_espacio: Int64, nivel_estres: Int64, jadeo: Int64, temblor: Int64, ladrido_excesivo: Int64, rechazo_alimento: Int64, dia_estadia: int64"
