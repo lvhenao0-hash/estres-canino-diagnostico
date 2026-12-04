@@ -35,7 +35,8 @@
 Hay dos tipos de registro:
 
 - **Registro real (R):** prompt que sí se envió, copiado de forma literal, con la evidencia que produjo y las verificaciones que se hicieron durante la generación.
-- **Prompt de verificación (V) – pendiente:** prompt preparado para que la aprendiz lo ejecute en un asistente de IA y revise el resultado. **Antes de entregar** se debe ejecutar, pegar la evidencia y completar la verificación. Mientras diga «pendiente», no cuenta como realizado.
+- **Prompt de verificación (V):** prompt escrito para revisar y mejorar el trabajo. Los marcados **(ejecutado)** se enviaron el 04/12/2026 a Claude (Claude Opus 5.5): V1b, V2, V3, V5, V6, V8 y V10 se enviaron juntos en un mismo mensaje, dentro de las tablas de esta bitácora. En V2, V3, V8 y V10 los corchetes `[pegar …]` se enviaron sin llenar, así que el asistente usó el contenido del informe y del notebook. Los marcados **(pendiente)** todavía no se han enviado.
+- En cada registro V, las casillas ☐ de la fila «Verificación» se marcan solo cuando la aprendiz hizo esa comprobación.
 
 Los prompts reales de este proyecto se enviaron en una misma conversación con Claude, adjuntando la guía completa de cada actividad:
 
@@ -45,7 +46,9 @@ Los prompts reales de este proyecto se enviaron en una misma conversación con C
 | R-EV08 | `[Adjunto: guías GA1-220501094-01-AA1-EV08 y la EV09 anterior sobre tipos de variables y gráficas]` (sin texto adicional) | Documentos de clasificación de variables y gráficas |
 | R-EV09 | `[Adjunto: guía GA1-220501094-01-AA1-EV09 – Proyecto final: informe analítico de la idea de proyecto de ciencia de datos con apoyo de inteligencia artificial]` (sin texto adicional) | Esta evidencia (commits `366aee9` a `de3db4a`) |
 
-Técnicas presentes en los prompts reales: **contexto estructurado** (la guía completa y el repositorio como contexto), **formato de salida** y **restricciones** (la guía fija la estructura, los nombres de archivos y los mensajes de commit) y **encadenamiento de prompts** (cada actividad usó la salida de la anterior en la misma conversación).
+Técnicas presentes en los prompts reales R: **contexto estructurado** (la guía completa y el repositorio como contexto), **formato de salida** y **restricciones** (la guía fija la estructura, los nombres de archivos y los mensajes de commit) y **encadenamiento de prompts** (cada actividad usó la salida de la anterior en la misma conversación).
+
+Las correcciones que aparecen en los registros R (interpretaciones, figuras, dependencias) las hizo el asistente al revisar su propia salida durante la tarea; **no fueron pedidas con un prompt específico de la aprendiz**. Por eso no se cuentan como técnicas de los prompts R.
 
 ## Registros
 
@@ -72,14 +75,15 @@ Técnicas presentes en los prompts reales: **contexto estructurado** (la guía c
 | Evidencia | *Pegar aquí la respuesta* |
 | Verificación | *Anotar qué le faltó (no conoce el nombre de la columna, ni los nulos, ni el tipo de dato)* |
 
-**V1b – Práctica del Momento 1: prompt mejorado (pendiente)**
+**V1b – Práctica del Momento 1: prompt mejorado (ejecutado)**
 
 | Campo | Contenido |
 |---|---|
 | Técnicas aplicadas | Rol, contexto estructurado, restricciones, formato de salida |
 | Prompt | `Actúa como analista de datos que enseña Pandas a un aprendiz del SENA. Tengo un DataFrame llamado df con estas columnas: perros_en_espacio (Int64, puede tener nulos), nivel_estres (Int64, escala ordinal 0 a 3, puede tener nulos), sexo (category). Necesito la media de perros_en_espacio ignorando los nulos. Restricciones: usa solo pandas, no modifiques df, redondea a 2 decimales. Formato: una sola celda de código comentada y, debajo, una línea explicando por qué no conviene calcular la media de nivel_estres.` |
-| Evidencia | *Pegar la respuesta y compararla con V1a* |
-| Verificación | *Ejecutar el código en el notebook: el resultado debe ser 11.53 (tabla 2 del informe)* |
+| Herramienta y modelo | Claude · Claude Opus 5.5 · 04/12/2026 |
+| Evidencia | Respuesta: una celda comentada `media_perros = round(df["perros_en_espacio"].mean(skipna=True), 2)` y la explicación de que `nivel_estres` es ordinal, por lo que conviene la mediana o el porcentaje por nivel. El asistente advirtió que la tabla 2 usa `aptas` (339 filas) y no `df` (360), así que el resultado puede variar según cuál se use |
+| Verificación | ☐ Ejecuté el código en el notebook con `aptas`: resultado ______ (esperado 11.53). ☐ Lo ejecuté con `df`: resultado ______. Diferencia con V1a: *completar cuando se ejecute V1a* |
 
 ### Apartado 2. Diccionario de datos
 
@@ -94,14 +98,15 @@ Técnicas presentes en los prompts reales: **contexto estructurado** (la guía c
 | Evidencia | Celda «Diccionario de datos» del notebook; tabla 1 del informe; commit `ce5a576` |
 | Verificación y ajustes | El tipo en Pandas no se escribió a mano: se toma de `df.dtypes` del DataFrame cargado. Un `assert` comprueba que las 21 variables del diccionario coinciden en nombre y orden con las columnas. **Aprendiz:** ☐ revisar que cada tipo estadístico coincide con la tabla de la EV08 (en especial `nivel_estres` = ordinal) |
 
-**V2 – Autoverificación del diccionario (pendiente)**
+**V2 – Autoverificación del diccionario (ejecutado)**
 
 | Campo | Contenido |
 |---|---|
 | Técnicas aplicadas | Rol, few-shot, autoverificación |
 | Prompt | `Eres docente de estadística. Revisa mi clasificación de variables y señala solo las filas que consideres incorrectas, con una razón de máximo 20 palabras. Ejemplo del formato que espero: "edad_anios – Continua – correcta: la edad se mide aunque se registre en años enteros". Mis filas: [pegar la tabla 1 del informe, columnas variable, tipo_estadistico, descripcion]. Al final, revisa tu propia respuesta y confirma que no marcaste como error una variable codificada 0/1 solo por ser numérica.` |
-| Evidencia | *Pegar respuesta* |
-| Verificación | *Contrastar cada observación con Stevens (1946) y con la tabla de la EV08; decidir y justificar si se cambia algo* |
+| Herramienta y modelo | Claude · Claude Opus 5.5 · 04/12/2026 (corchete sin llenar: el asistente usó la tabla 1 del informe) |
+| Evidencia | Respuesta: ninguna fila incorrecta. Dos discutibles: `fecha_observacion` / `fecha_ingreso` (con registro diario se comportan como discretas, pero el tiempo es de intervalo; mantener es válido) y `estres_alto` (dicotómica derivada de una ordinal; también podría llamarse ordinal binaria). Autoverificación: no marcó como error las señales 0/1 y confirmó `nivel_estres` como ordinal |
+| Verificación | ☐ Comparé con la tabla de la EV08 y Stevens (1946). Decisión sobre las filas discutibles: ______ porque ______ |
 
 ### Apartado 3. Carga y validación
 
@@ -116,14 +121,15 @@ Técnicas presentes en los prompts reales: **contexto estructurado** (la guía c
 | Evidencia | Celdas del Momento 3 del notebook; commit `ce5a576` |
 | Verificación y ajustes | Se ejecutó el notebook completo: `shape` = (360, 21). Se verificaron con `assert` las 10 acciones de limpieza propuestas en la EV05 (todas cumplen). Ajuste: al leer el CSV, las categorías ordenadas (`densidad`, `etapa_estadia`) se pierden, por lo que se reconstruyen con `pd.Categorical(..., ordered=True)`. **Aprendiz:** ☐ reiniciar el kernel y ejecutar todo en su equipo |
 
-**V3 – Explicación del código (pendiente, útil para la sustentación)**
+**V3 – Explicación del código (ejecutado)**
 
 | Campo | Contenido |
 |---|---|
 | Técnicas aplicadas | Rol, paso a paso |
 | Prompt | `Actúa como tutor de Python. Explícame paso a paso, línea por línea, qué hace esta celda y por qué se usan los argumentos parse_dates y dtype en read_csv: [pegar la celda de carga]. Termina con dos preguntas que un instructor podría hacerme sobre esta celda.` |
-| Evidencia | *Pegar respuesta* |
-| Verificación | *Comprobar `parse_dates` y `dtype` en la documentación oficial de `pandas.read_csv`* |
+| Herramienta y modelo | Claude · Claude Opus 5.5 · 04/12/2026 (corchete sin llenar: el asistente usó la celda de carga del Momento 3) |
+| Evidencia | Respuesta: explicación en 6 pasos (importaciones, rutas relativas con `Path`, constantes de orden, `read_csv` con `parse_dates` y `dtype`, reconstrucción de categorías ordenadas, `shape` e `info()`). Diferencia entre `int64` e `Int64` (este admite nulos). Preguntas propuestas: «¿Qué diferencia hay entre `int64` e `Int64`?» y «¿Qué pasaría con las gráficas si no reconstruyeras el orden de `densidad`?» |
+| Verificación | ☐ Busqué `parse_dates` y `dtype` en la documentación oficial de `pandas.read_csv`. ☐ Puedo responder las dos preguntas propuestas |
 
 ### Apartado 4. Análisis univariado
 
@@ -151,14 +157,15 @@ Técnicas presentes en los prompts reales: **contexto estructurado** (la guía c
 | Evidencia | Momento 5 del notebook; tablas 3 y sección 5.2 del informe; commit `ebcdf37` |
 | Verificación y ajustes | Spearman calculado con SciPy (ρ = 0.499) coincide con el de la EV07 (0.499). Se usó Spearman y no Pearson porque `nivel_estres` es ordinal. Se comprobó con `assert` que las frecuencias esperadas del chi-cuadrado son ≥ 5. Como cada perro aporta varias observaciones, se agregó una verificación a nivel de perro (ρ = 0.28) |
 
-**V5 – Autoverificación de la interpretación estadística (pendiente)**
+**V5 – Autoverificación de la interpretación estadística (ejecutado)**
 
 | Campo | Contenido |
 |---|---|
 | Técnicas aplicadas | Rol, contexto estructurado, paso a paso, autoverificación |
 | Prompt | `Actúa como estadístico. Estos son mis resultados reales: chi-cuadrado densidad × estrés alto: χ²(2) = 50.52, p < 0.001, V de Cramér = 0.39; Spearman perros_en_espacio–nivel_estres ρ = 0.50 (n = 339); Spearman día de estadía–nivel ρ = -0.071, p = 0.19; a nivel de perro ρ = 0.28, p = 0.029 (n = 60). Las observaciones son repetidas por perro. Razona paso a paso qué puedo concluir y qué no. No agregues cifras que no estén aquí. Al final, revisa tu respuesta y marca cualquier afirmación causal.` |
-| Evidencia | *Pegar respuesta* |
-| Verificación | *Contrastar las cifras con la celda 5.6 del notebook y ajustar la sección de limitaciones si aporta algo nuevo* |
+| Herramienta y modelo | Claude · Claude Opus 5.5 · 04/12/2026 |
+| Evidencia | Respuesta en 4 pasos: (1) el χ² rechaza proporciones iguales, asociación moderada; (2) ρ = 0.50, relación positiva moderada; (3) ρ = -0.071 no significativo: no se puede afirmar relación con los días, ni descartarla; (4) las observaciones repetidas hacen que los valores p por observación sean optimistas, pero la relación se mantiene a nivel de perro (ρ = 0.28). Conclusión: asociación, no causa. Autoverificación: no hizo afirmaciones causales ni agregó cifras |
+| Verificación | ☐ Comparé cada cifra con la celda 5.6 del notebook. Aporte nuevo para las limitaciones: los valores p por observación son optimistas por la repetición. ☐ Lo agregué al informe / ☐ decidí no agregarlo porque ______ |
 
 ### Apartado 6. Visualización
 
@@ -167,20 +174,21 @@ Técnicas presentes en los prompts reales: **contexto estructurado** (la guía c
 | Campo | Contenido |
 |---|---|
 | Herramienta y modelo | Claude · Claude Opus 5.5 |
-| Técnicas aplicadas | Contexto estructurado, restricciones, refinamiento iterativo |
+| Técnicas aplicadas | Contexto estructurado, restricciones |
 | Objetivo del prompt | Mínimo 5 figuras de 3 tipos, con título, ejes con unidad, leyenda e interpretación, guardadas en `reports/figures/` |
 | Prompt completo y literal | R-EV09 |
 | Evidencia | 9 figuras de 6 tipos (histograma, barras, pastel, barras apiladas, boxplot, dispersión, líneas) en `reports/figures/`; commit `3a064e4` |
-| Verificación y ajustes | Se revisaron las figuras renderizadas y se corrigieron: (1) numeración fuera de orden (la figura 2 aparecía antes que la 1); (2) el título del pastel se superponía con la etiqueta «Sin dato»; (3) el texto de Spearman tapaba puntos en la figura 7; (4) las marcas del histograma no coincidían con los intervalos. El tipo de cada gráfica se eligió con la tabla de la EV08 |
+| Verificación y ajustes | El asistente revisó las figuras renderizadas y corrigió: (1) numeración fuera de orden (la figura 2 aparecía antes que la 1); (2) el título del pastel se superponía con la etiqueta «Sin dato»; (3) el texto de Spearman tapaba puntos en la figura 7; (4) las marcas del histograma no coincidían con los intervalos. El tipo de cada gráfica se eligió con la tabla de la EV08 |
 
-**V6 – Revisión crítica de una figura (pendiente)**
+**V6 – Revisión crítica de una figura (ejecutado; falta el segundo mensaje de refinamiento)**
 
 | Campo | Contenido |
 |---|---|
 | Técnicas aplicadas | Rol, restricciones, refinamiento iterativo |
 | Prompt | `Eres especialista en visualización de datos. Te adjunto la figura 5 (barras apiladas al 100 % del nivel de estrés por densidad). Evalúa solo: ¿el tipo de gráfica es adecuado para una variable ordinal por grupo?, ¿se entiende sin leer el texto?, ¿qué cambiarías? Máximo 5 viñetas. Luego, con base en tu respuesta, dame el cambio de código de matplotlib para la mejora más importante.` |
-| Evidencia | *Pegar respuesta y, si se aplica, el commit del cambio* |
-| Verificación | *Volver a ejecutar la celda y comparar la figura antes y después* |
+| Herramienta y modelo | Claude · Claude Opus 5.5 · 04/12/2026 (la figura no se adjuntó; el asistente la evaluó a partir del código y de la figura del informe) |
+| Evidencia | Respuesta: el tipo es adecuado (barras apiladas al 100 % con rampa de un color para una ordinal); se entiende en parte, porque el % de estrés alto no aparece y hay que sumar los segmentos 2 y 3; el nivel 3 no tiene etiqueta; la leyenda queda lejos. Mejora principal: escribir el % de estrés alto al final de cada barra, con el código `pct_alto_barra = dist_nivel_densidad[[2, 3]].sum(axis=1)` y un `ax.text(...)` por barra |
+| Verificación | ☐ Apliqué el cambio, volví a ejecutar la celda y aparecen 5.5 %, 15.0 % y 42.7 % (iguales a la tabla 3). ☐ Guardé la figura antes y después. Commit: ______. **Pendiente:** enviar un segundo prompt pidiendo un ajuste a esta respuesta (refinamiento iterativo) |
 
 ### Apartado 7. Hallazgos
 
@@ -189,11 +197,11 @@ Técnicas presentes en los prompts reales: **contexto estructurado** (la guía c
 | Campo | Contenido |
 |---|---|
 | Herramienta y modelo | Claude · Claude Opus 5.5 |
-| Técnicas aplicadas | Contexto estructurado, encadenamiento de prompts, refinamiento iterativo |
+| Técnicas aplicadas | Contexto estructurado, encadenamiento de prompts |
 | Objetivo del prompt | Responder las subpreguntas y la pregunta principal, redactar hallazgos, recomendaciones y limitaciones a partir de resultados reales |
 | Prompt completo y literal | R-EV09 |
 | Evidencia | Momento 6 del notebook; secciones 6 a 8 del informe; commit `3a064e4` |
-| Verificación y ajustes | Los textos de interpretación se generan con f-strings que leen las cifras de las tablas del notebook, así que no se escriben números a mano. Refinamiento aplicado desde la EV07: la primera versión exageraba el efecto de los días de estadía; se reescribió para decir que la relación es muy débil (ρ = -0.071, p = 0.19) |
+| Verificación y ajustes | Los textos de interpretación se generan con f-strings que leen las cifras de las tablas del notebook, así que no se escriben números a mano. Corrección hecha por el asistente en la EV07 al contrastar su texto con las salidas: la primera versión exageraba el efecto de los días de estadía; se reescribió para decir que la relación es muy débil (ρ = -0.071, p = 0.19) |
 
 ### Apartado 8. Informe analítico
 
@@ -208,14 +216,15 @@ Técnicas presentes en los prompts reales: **contexto estructurado** (la guía c
 | Evidencia | `reports/analytical_report.md` y `reports/analytical_report.pdf`; commit `de3db4a` |
 | Verificación y ajustes | Las cifras del informe se generaron con el mismo código del notebook. Las referencias se comprobaron en línea: Beerda et al. (1997) existe en *Applied Animal Behaviour Science, 52*, 307-319; el formato de cita de IA sigue el blog oficial de APA. **Aprendiz:** ☐ abrir cada DOI de la lista de referencias; ☐ leer el informe completo y ajustar la redacción a su voz |
 
-**V8 – Revisión del resumen ejecutivo (pendiente)**
+**V8 – Revisión del resumen ejecutivo (ejecutado)**
 
 | Campo | Contenido |
 |---|---|
 | Técnicas aplicadas | Rol, restricciones, autoverificación |
 | Prompt | `Actúa como gerente de una guardería canina que no sabe estadística. Lee este resumen ejecutivo: [pegar sección 1 del informe]. Dime en 3 viñetas qué no entendiste y qué decisión tomarías. No inventes datos nuevos. Después revisa si alguna de tus viñetas contradice las cifras del texto.` |
-| Evidencia | *Pegar respuesta* |
-| Verificación | *Ajustar el resumen si hay términos técnicos sin explicar* |
+| Herramienta y modelo | Claude · Claude Opus 5.5 · 04/12/2026 (corchete sin llenar: el asistente usó la sección 1 del informe) |
+| Evidencia | Respuesta como gerente: (1) no entendió «Spearman ρ = 0.50», «χ², p < 0.001» ni «ρ = -0.071, p = 0.19»; (2) no entendió qué es densidad media o alta; (3) entendió que con 15 perros o más casi la mitad de los registros muestra estrés alto. Decisión: no pasar de 14 perros por espacio y poner a los perros nuevos en grupos pequeños. Autoverificación: «casi la mitad» aproxima el 42.7 %, no es un dato nuevo |
+| Verificación | ☐ Ajusté el resumen ejecutivo: expliqué en palabras simples las cifras estadísticas y definí la densidad media (9 a 14 perros). Commit: ______ |
 
 ### Apartado 9. Versionamiento y documentación
 
@@ -232,15 +241,15 @@ Técnicas presentes en los prompts reales: **contexto estructurado** (la guía c
 
 ### Apartado 10. Sustentación
 
-**V10 – Simulación de preguntas del instructor (pendiente)**
+**V10 – Simulación de preguntas del instructor (ejecutado, en curso)**
 
 | Campo | Contenido |
 |---|---|
-| Herramienta y modelo | *Completar* |
-| Técnicas aplicadas | Rol, contexto estructurado, few-shot, refinamiento iterativo |
+| Herramienta y modelo | Claude · Claude Opus 5.5 · 04/12/2026 (corchete sin llenar: el asistente usó el informe y el notebook) |
+| Técnicas aplicadas | Rol, contexto estructurado, few-shot; en el seguimiento, paso a paso y refinamiento iterativo |
 | Prompt | `Actúa como instructor del SENA que evalúa mi proyecto de ciencia de datos. Te paso mi resumen ejecutivo y mi celda de prueba de hipótesis: [pegar]. Hazme 5 preguntas, una a la vez, sobre el código y las cifras, como esta: "¿Por qué usaste Spearman y no Pearson?". Espera mi respuesta antes de la siguiente y califícala de 1 a 5 con una corrección breve.` |
-| Evidencia | *Pegar la conversación o un resumen* |
-| Verificación | *Anotar las preguntas que no pudo responder y repasar esa parte del notebook* |
+| Evidencia | Pregunta 1 del asistente: «¿Cómo se calcula el 21.5 % de estrés alto y por qué se usan 339 observaciones y no 360?». No supe responderla; envié un segundo prompt, **«paso a paso y en qué carpeta lo encuentro»**, y el asistente explicó: filtro `aptas = df[df["apta_analisis"]]` (Momento 3), columna `estres_alto` = nivel ≥ 2 (EV07) y `pct_alto = aptas["estres_alto"].mean() * 100` (Momento 4, sección 4.2), en `notebooks/analytical_report.ipynb`. Luego envié una captura de la celda de `aptas` y el asistente la explicó línea por línea |
+| Verificación | ☑ Ubiqué y revisé la celda de `aptas` en el notebook (captura enviada). ☐ Revisé la celda de `pct_alto` y comprobé que niveles 2 + 3 suman 21.5 % en `freq_nivel`. Preguntas 2 a 5: *pendientes* |
 
 ### Apartado 11. Depuración
 
@@ -249,7 +258,7 @@ Técnicas presentes en los prompts reales: **contexto estructurado** (la guía c
 | Campo | Contenido |
 |---|---|
 | Herramienta y modelo | Claude · Claude Opus 5.5 |
-| Técnicas aplicadas | Refinamiento iterativo, autoverificación |
+| Técnicas aplicadas | — (no hubo un prompt específico: las correcciones las hizo el asistente durante la tarea) |
 | Objetivo del prompt | Resolver errores que aparecieron al ejecutar el notebook |
 | Prompt completo y literal | R-EV09 (los errores se resolvieron dentro de la misma tarea) |
 | Evidencia | Commits `ce5a576` a `3a064e4` |
@@ -259,22 +268,22 @@ Técnicas presentes en los prompts reales: **contexto estructurado** (la guía c
 
 ### 12.1 Matriz de técnicas por apartado
 
-R = usada en un registro real · V = en un prompt de verificación pendiente de ejecutar.
+R = usada en un prompt real de las actividades · E = en un prompt de verificación ya ejecutado (04/12/2026) · P = en un prompt pendiente de ejecutar.
 
 | Técnica | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Zero-shot | V | | | | | | | | | | |
-| Rol | V | V | V | | V | V | | V | | V | |
-| Contexto estructurado | R V | R | R | R | R V | R | R | R | R | V | |
-| Formato de salida | R V | R | | R | | | | R | | | |
-| Restricciones | V | | R | | R | R V | | R V | R | | |
-| Few-shot | | V | | | | | | | | V | |
-| Paso a paso | | | V | | V | | | | | | |
+| Zero-shot | P | | | | | | | | | | |
+| Rol | E | E | E | | E | E | | E | | E | |
+| Contexto estructurado | R E | R | R | R | R E | R | R | R | R | E | |
+| Formato de salida | R E | R | | R | | | | R | | | |
+| Restricciones | E | | R | | R | R E | | R E | R | | |
+| Few-shot | | E | | | | | | | | E | |
+| Paso a paso | | | E | | E | | | | | E | |
 | Encadenamiento de prompts | R | R | R | R | R | | R | | | | |
-| Refinamiento iterativo | | | | | | R V | R | | | V | R |
-| Autoverificación | | V | | | V | | | V | | | R |
+| Refinamiento iterativo | | | | | | P | | | | E | |
+| Autoverificación | | E | | | E | | | E | | | |
 
-Técnicas en registros reales: 6 (contexto estructurado, formato de salida, restricciones, encadenamiento, refinamiento iterativo, autoverificación). Con los prompts V se cubren las 10 del catálogo.
+Técnicas aplicadas en prompts ya enviados: **9 distintas** (contexto estructurado, formato de salida, restricciones y encadenamiento en los prompts R; rol, few-shot, paso a paso, autoverificación y refinamiento iterativo en los prompts V ejecutados). Falta zero-shot, que se cubre al enviar V1a.
 
 ### 12.2 Errores de la IA detectados
 
