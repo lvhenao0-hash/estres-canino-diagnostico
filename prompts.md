@@ -83,7 +83,7 @@ Las correcciones que aparecen en los registros R (interpretaciones, figuras, dep
 | Prompt | `Actúa como analista de datos que enseña Pandas a un aprendiz del SENA. Tengo un DataFrame llamado df con estas columnas: perros_en_espacio (Int64, puede tener nulos), nivel_estres (Int64, escala ordinal 0 a 3, puede tener nulos), sexo (category). Necesito la media de perros_en_espacio ignorando los nulos. Restricciones: usa solo pandas, no modifiques df, redondea a 2 decimales. Formato: una sola celda de código comentada y, debajo, una línea explicando por qué no conviene calcular la media de nivel_estres.` |
 | Herramienta y modelo | Claude · Claude Opus 5.5 · 04/12/2026 |
 | Evidencia | Respuesta: una celda comentada `media_perros = round(df["perros_en_espacio"].mean(skipna=True), 2)` y la explicación de que `nivel_estres` es ordinal, por lo que conviene la mediana o el porcentaje por nivel. El asistente advirtió que la tabla 2 usa `aptas` (339 filas) y no `df` (360), así que el resultado puede variar según cuál se use |
-| Verificación | ☐ Ejecuté el código en el notebook con `aptas`: resultado ______ (esperado 11.53). ☐ Lo ejecuté con `df`: resultado ______. Diferencia con V1a: *completar cuando se ejecute V1a* |
+| Verificación | El código se agregó al notebook en la celda «Verificación del prompt V1b» (Momento 4, después de la tabla de variables cuantitativas), con un `assert` que lo compara con la tabla: con `aptas` da **11.53** (coincide con la tabla 2) y con `df` da **11.54**, porque incluye filas sin nivel de estrés. Commit `54b8fad`. ☐ Lo ejecuté en mi equipo y obtuve el mismo resultado. Diferencia con V1a: *completar cuando se ejecute V1a* |
 
 ### Apartado 2. Diccionario de datos
 
@@ -165,7 +165,7 @@ Las correcciones que aparecen en los registros R (interpretaciones, figuras, dep
 | Prompt | `Actúa como estadístico. Estos son mis resultados reales: chi-cuadrado densidad × estrés alto: χ²(2) = 50.52, p < 0.001, V de Cramér = 0.39; Spearman perros_en_espacio–nivel_estres ρ = 0.50 (n = 339); Spearman día de estadía–nivel ρ = -0.071, p = 0.19; a nivel de perro ρ = 0.28, p = 0.029 (n = 60). Las observaciones son repetidas por perro. Razona paso a paso qué puedo concluir y qué no. No agregues cifras que no estén aquí. Al final, revisa tu respuesta y marca cualquier afirmación causal.` |
 | Herramienta y modelo | Claude · Claude Opus 5.5 · 04/12/2026 |
 | Evidencia | Respuesta en 4 pasos: (1) el χ² rechaza proporciones iguales, asociación moderada; (2) ρ = 0.50, relación positiva moderada; (3) ρ = -0.071 no significativo: no se puede afirmar relación con los días, ni descartarla; (4) las observaciones repetidas hacen que los valores p por observación sean optimistas, pero la relación se mantiene a nivel de perro (ρ = 0.28). Conclusión: asociación, no causa. Autoverificación: no hizo afirmaciones causales ni agregó cifras |
-| Verificación | ☐ Comparé cada cifra con la celda 5.6 del notebook. Aporte nuevo para las limitaciones: los valores p por observación son optimistas por la repetición. ☐ Lo agregué al informe / ☐ decidí no agregarlo porque ______ |
+| Verificación | Todas las cifras del prompt coinciden con la celda 5.6 del notebook. El aporte nuevo (los valores p por observación son optimistas por la repetición) se agregó a las limitaciones del notebook (commit `54b8fad`) y del informe, sección 8 (commit `528e2b2`). ☐ Revisé la comparación de cifras en mi equipo |
 
 ### Apartado 6. Visualización
 
@@ -188,7 +188,7 @@ Las correcciones que aparecen en los registros R (interpretaciones, figuras, dep
 | Prompt | `Eres especialista en visualización de datos. Te adjunto la figura 5 (barras apiladas al 100 % del nivel de estrés por densidad). Evalúa solo: ¿el tipo de gráfica es adecuado para una variable ordinal por grupo?, ¿se entiende sin leer el texto?, ¿qué cambiarías? Máximo 5 viñetas. Luego, con base en tu respuesta, dame el cambio de código de matplotlib para la mejora más importante.` |
 | Herramienta y modelo | Claude · Claude Opus 5.5 · 04/12/2026 (la figura no se adjuntó; el asistente la evaluó a partir del código y de la figura del informe) |
 | Evidencia | Respuesta: el tipo es adecuado (barras apiladas al 100 % con rampa de un color para una ordinal); se entiende en parte, porque el % de estrés alto no aparece y hay que sumar los segmentos 2 y 3; el nivel 3 no tiene etiqueta; la leyenda queda lejos. Mejora principal: escribir el % de estrés alto al final de cada barra, con el código `pct_alto_barra = dist_nivel_densidad[[2, 3]].sum(axis=1)` y un `ax.text(...)` por barra |
-| Verificación | ☐ Apliqué el cambio, volví a ejecutar la celda y aparecen 5.5 %, 15.0 % y 42.7 % (iguales a la tabla 3). ☐ Guardé la figura antes y después. Commit: ______. **Pendiente:** enviar un segundo prompt pidiendo un ajuste a esta respuesta (refinamiento iterativo) |
+| Verificación | Se aplicó el cambio en la celda de la figura 5, se volvió a ejecutar y aparecen 5.5 %, 15.0 % y 42.7 %, iguales a la tabla 3. Figura antes y después en `docs/ai_conversations/v6_figure5_before.png` y `v6_figure5_after.png`; commit `54b8fad`. ☐ Revisé las dos figuras. **Pendiente:** enviar un segundo prompt pidiendo un ajuste a esta respuesta (refinamiento iterativo) |
 
 ### Apartado 7. Hallazgos
 
@@ -224,7 +224,7 @@ Las correcciones que aparecen en los registros R (interpretaciones, figuras, dep
 | Prompt | `Actúa como gerente de una guardería canina que no sabe estadística. Lee este resumen ejecutivo: [pegar sección 1 del informe]. Dime en 3 viñetas qué no entendiste y qué decisión tomarías. No inventes datos nuevos. Después revisa si alguna de tus viñetas contradice las cifras del texto.` |
 | Herramienta y modelo | Claude · Claude Opus 5.5 · 04/12/2026 (corchete sin llenar: el asistente usó la sección 1 del informe) |
 | Evidencia | Respuesta como gerente: (1) no entendió «Spearman ρ = 0.50», «χ², p < 0.001» ni «ρ = -0.071, p = 0.19»; (2) no entendió qué es densidad media o alta; (3) entendió que con 15 perros o más casi la mitad de los registros muestra estrés alto. Decisión: no pasar de 14 perros por espacio y poner a los perros nuevos en grupos pequeños. Autoverificación: «casi la mitad» aproxima el 42.7 %, no es un dato nuevo |
-| Verificación | ☐ Ajusté el resumen ejecutivo: expliqué en palabras simples las cifras estadísticas y definí la densidad media (9 a 14 perros). Commit: ______ |
+| Verificación | Con base en la respuesta, el resumen ejecutivo del informe define las tres densidades (baja ≤ 8, media 9 a 14, alta ≥ 15 perros), agrega el dato de densidad media y explica en palabras simples la correlación («relación moderada, en una escala de 0 a 1») y el valor p («no se explica por el azar»). Commit `528e2b2`. ☐ Leí el resumen nuevo y lo entiendo sin conocimientos de estadística |
 
 ### Apartado 9. Versionamiento y documentación
 
