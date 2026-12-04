@@ -22,7 +22,7 @@ Evidencia GA1-220501094-01-AA1-EV09 – Proyecto final: informe analítico de la
 
 **Pregunta.** ¿Existe relación entre el número de perros por espacio y los días de estadía con el nivel de estrés observado en perros alojados en una guardería canina?
 
-**Respuesta.** Sí con el número de perros por espacio; con los días de estadía la relación es muy débil. En 339 observaciones diarias de 60 perros, el porcentaje de observaciones con estrés alto pasa de 5.5 % cuando el espacio tiene 8 perros o menos a 42.7 % cuando tiene 15 o más (Spearman ρ = 0.50; χ², p < 0.001). Los días de estadía solo muestran una leve baja desde el día 6 (ρ = -0.071, p = 0.19).
+**Respuesta.** Sí con el número de perros por espacio; con los días de estadía la relación es muy débil. Se analizaron 339 observaciones diarias de 60 perros, agrupadas en densidad **baja** (8 perros o menos en el espacio), **media** (9 a 14) y **alta** (15 o más). El porcentaje de observaciones con estrés alto pasa de 5.5 % con densidad baja a 15.0 % con media y 42.7 % con alta. Es una relación moderada (correlación de Spearman ρ = 0.50, en una escala de 0 a 1) que no se explica por el azar (prueba chi-cuadrado, p < 0.001). Con los días de estadía solo hay una leve baja desde el día 6, que podría deberse al azar (ρ = -0.071, p = 0.19).
 
 **Hallazgos principales.** (1) El estrés aumenta de forma escalonada con la densidad y casi se triplica al pasar de densidad media a alta. (2) Los perros que van por primera vez a una guardería tienen más estrés (1.18 frente a 0.76) y llegan a 66 % de estrés alto con densidad alta. (3) Las señales observables (jadeo, temblor, ladrido, rechazo de alimento) aumentan con el nivel registrado, lo que respalda la medición.
 
@@ -229,7 +229,7 @@ Los perros primerizos tienen más estrés en las tres densidades, pero en ambos 
 - **Cobertura:** datos simulados de una sola guardería; los resultados no se generalizan y deben confirmarse con los datos reales.
 - **Periodo:** septiembre y octubre de 2026, con pocas observaciones en estadías largas (días 9 y 10).
 - **Calidad y sesgos:** el nivel de estrés lo asigna un observador y no se midió la concordancia entre observadores; 4 perros no tienen dato de experiencia previa.
-- **Independencia:** cada perro aporta varias observaciones; se hizo una verificación por perro, pero un modelo con efectos por perro sería más adecuado.
+- **Independencia:** cada perro aporta varias observaciones, así que los valores p calculados por observación son optimistas. Por eso se repitió el análisis con un promedio por perro (ρ = 0.28, p = 0.029); un modelo con efectos por perro sería más adecuado.
 - **Variables faltantes:** área del espacio, raza, tamaño del perro, actividad del día y personal presente.
 - **Diseño:** observacional; muestra asociación, no causalidad.
 
